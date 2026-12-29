@@ -33,7 +33,7 @@ Next.js + TypeScript, accessible component toolkit, keyboard/focus handling, con
 
 ## Recommended console redesign after M9
 
-**Implementation note (2026-11-18):** The console now has distinct Overview, Incidents, Pipelines, Streaming and Governed actions routes. A persistent sidebar and shared in-memory workspace state support navigation and the incident-to-proposal handoff. The Pipelines page shows the current API registry and linked incidents; detailed run history and cloud controls remain future work.
+**Implementation note (2026-12-29):** The console has distinct Overview, Incidents, Pipelines, Streaming and Governed actions routes. A persistent sidebar and in-memory workspace state support navigation and incident-to-proposal handoff. External pipelines now have a dedicated detail route with execution/quality outcomes, event and receipt times, cursor pagination, connection instructions and incident links. Reported evidence is explicitly labeled. Cloud controls and history for other integration types remain separate future work.
 
 The earlier single scrolling page proved the workflow but made the operator scan too much. The next design iteration should add Assets and Integrations when their APIs are ready, and move incident details to a dedicated route while preserving the queue's filters and scroll position. Keep tenant, environment and connector mode visible in the header as those capabilities become available.
 

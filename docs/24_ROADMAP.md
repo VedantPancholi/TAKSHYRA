@@ -17,6 +17,9 @@ Every milestone requires passing its **exit gate** before new broad functionalit
 | M10 | Hardening + benchmarks + release | security/restore/load/test matrix; documented limitations and demo |
 
 ## Vertical slice first
+
+The current next-release increment adds [external pipeline reporting](49_EXTERNAL_PIPELINES.md), a portable job example and pipeline run history. It extends the local demo boundary but does not satisfy M10's production, restore and load gates. See [product direction](50_PRODUCT_DIRECTION.md) for the ordered evidence needed next.
+
 M1 deliberately spans API, DB, worker, runner, seed and tests; avoid building 8 isolated CRUD services before real execution works.
 
 ## Milestone cross-cutting duties

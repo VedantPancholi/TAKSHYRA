@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: uv sync --extra test --locked
-      - run: uv run --locked ruff check takshyra tests migrations scripts
+      - run: uv run --locked ruff check takshyra tests migrations scripts examples/external_csv
       - run: uv run --locked python -m pytest -q
       - run: uv run --locked python scripts/validate_blueprint.py
   compose-smoke:
@@ -50,6 +50,7 @@ jobs:
       - run: docker compose exec -T api python scripts/smoke_m9_adf.py
       - run: docker compose exec -T api python scripts/smoke_m9_adf_faults.py
       - run: docker compose exec -T api python scripts/smoke_m9_broker.py
+      - run: docker compose exec -T api python scripts/smoke_external.py
       - if: always()
         run: docker compose logs --no-color --tail=100
       - if: always()

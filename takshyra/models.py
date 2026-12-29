@@ -51,6 +51,28 @@ class Pipeline(Base):
     output_asset_id: Mapped[str | None] = mapped_column(String(36))
 
 
+class ExternalRunObservation(Base):
+    __tablename__ = "external_run_observations"
+    __table_args__ = (
+        ForeignKeyConstraint(["tenant_id", "pipeline_id"], ["pipelines.tenant_id", "pipelines.id"]),
+        ForeignKeyConstraint(["tenant_id", "incident_id"], ["incidents.tenant_id", "incidents.id"]),
+        UniqueConstraint("tenant_id", "pipeline_id", "external_run_id"),
+        Index("ix_external_runs_history", "tenant_id", "pipeline_id", "received_at", "id"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"), nullable=False)
+    pipeline_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    external_run_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    payload_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    execution_status: Mapped[str] = mapped_column(String(16), nullable=False)
+    quality_status: Mapped[str] = mapped_column(String(16), nullable=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    finished_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    rows_written: Mapped[int | None] = mapped_column(Integer)
+    incident_id: Mapped[str | None] = mapped_column(String(36))
+
+
 class Asset(Base):
     __tablename__ = "assets"
     __table_args__ = (

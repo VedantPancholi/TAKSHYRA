@@ -1,70 +1,94 @@
 # TAKSHYRA
 
-**Takshyra Data Reliability Platform** — an evidence-first, policy-governed Data Reliability Control Plane.
+**A data reliability control plane for understanding pipeline failures and reviewing recovery actions.**
 
-> **Tagline:** Intelligence Behind Every Decision.
-> **Status:** M1–M8 and the ADF M9 slices are merged. The current M9 branches add a local Redis Streams consumer and an operator console update. See [implementation status](docs/IMPLEMENTATION_STATUS.md). No live cloud connection or autonomous agent is verified.
-> **Mission:** Help engineering teams determine what went wrong with data, which assets are affected, what actions are safe, and whether recovery actually restored correctness.
+TAKSHYRA brings run outcomes, quality signals, incident evidence, lineage and governed actions into an operations console. It separates **“the job ran”**, **“the data passed its checks”**, and **“recovery was verified.”**
 
-## The promise
+**Status: local developer preview.** You can report outcomes from an ordinary Python job today. Local repair demonstrations are bounded to the included fixture. Live Azure/AWS operation, production authentication and autonomous cloud repair have not been verified. See the [engineering record](docs/IMPLEMENTATION_STATUS.md).
 
-Takshyra connects pipeline execution, batch/stream data quality, data contracts, lineage, evidence-driven incident investigation, safe remediation proposals, approval workflows, sandbox replay, and post-recovery verification. It observes existing orchestrators; it **does not try to replace Azure Data Factory, Fabric, Airflow, Dagster or Kafka**.
+## Try a real CSV job
 
-### Four questions every incident should answer
-1. **What happened?** Identify technical, data quality, and freshness problems separately.
-2. **What is affected?** Trace probable downstream impact through an asset graph.
-3. **What can we safely do?** Produce bounded, allowlisted proposals evaluated by deterministic policy.
-4. **How do we know it is fixed?** Validate invariants, lineage impact, and outcomes with durable evidence.
+Prerequisites: Docker with Compose, Git, and Python 3 for the one-time configuration helper. No cloud account, paid model or GPU is required.
 
-## Non-negotiables
-- **₹0 local core**: no required subscription, cloud service, paid model, or GPU.
-- **Determinism for truth**: contracts, policy, authorization, execution, and verification are not delegated to an LLM.
-- **No agent directly mutates production**: proposal → policy → approval if required → registered executor → verification.
-- **Evidence and explicit uncertainty**: no unsupported 'confirmed cause', fabricated benchmarks, or invented savings.
-- **Security from the start**: tenant-scoped access, roles, secret redaction, least privilege, audit events.
-- **Small, working increments**: vertical slices, verifiable tests, documented limitations.
+From the repository root:
 
-## Open in this order
-1. [docs/00_INDEX.md](docs/00_INDEX.md) — specification map.
-2. [docs/24_ROADMAP.md](docs/24_ROADMAP.md) — milestone gates.
-3. [CONTRIBUTING.md](CONTRIBUTING.md) — contribution and security expectations.
+```text
+python scripts/init_env.py
+docker compose up --build -d --wait
+docker compose exec -T api python scripts/smoke_external.py
+```
 
-## Initial architecture
-- API/control plane: **FastAPI** modular monolith, **SQLAlchemy / Alembic**, PostgreSQL.
-- M1 worker: PostgreSQL-backed lease and polling with Redis wakeup; PostgreSQL is durable truth.
-- Web: **Next.js + TypeScript**, with accessible operations dashboards.
-- Demo processing: **DuckDB/PyArrow**, CSV/JSON/PostgreSQL → partitioned Parquet.
-- Local inference: optional **Ollama**; default deterministic diagnostic engine.
-- Open standards: OpenLineage-compatible events, OpenTelemetry instrumentation.
-- Azure: **optional** sandbox-only adapters for ADF, Azure Monitor, Event Hubs, ADLS Gen2; Entra ID / Managed Identity / Key Vault later.
+The helper keeps an existing `.env` intact. On a fresh checkout it generates seven distinct local passwords. Do not commit that file.
 
-## Where the implementation will live
-The M1 implementation is in `takshyra/`, `migrations/`, `tests/`, and `compose.yaml`. See [M1 local core](docs/37_M1_LOCAL_CORE.md) for commands and verified behavior.
+The smoke command runs a CSV aggregation, a quality failure, a missing-input failure, and offline report replay. It also checks simultaneous submissions against PostgreSQL. It creates pipelines and incidents in the local `demo-a` tenant.
 
-M2 adds bounded demo faults, durable retries and tenant-scoped incidents. See [M2 incidents](docs/38_M2_INCIDENTS.md) for the supported cases, API routes and limitations.
+Expected output starts with `External integration passed`. If startup fails, run `docker compose logs --tail=50 api` and check the named configuration fields in your private `.env`.
 
-M3 adds policy-gated local action proposals, exact-payload approval, bounded effects and verification. See [M3 policy and actions](docs/39_M3_POLICY_ACTIONS.md).
+Open **http://127.0.0.1:3000**, sign in as `demo-a-executor` using `DEMO_A_EXECUTOR_PASSWORD` from your local `.env`, and choose tenant `demo-a`.
 
-M4 adds tenant-scoped contract versions bound to runs, deterministic checks and a PostgreSQL publication gate. See [M4 contracts](docs/40_M4_CONTRACTS.md).
+1. Open **Pipelines → external_csv_smoke → View pipeline**.
+2. Compare execution and quality for each run.
+3. Select **View incident** on a failed result to inspect its evidence.
+4. Follow the [external pipeline walkthrough](docs/49_EXTERNAL_PIPELINES.md) to run individual cases and connect your own script.
 
-M5 adds a tenant-scoped asset graph, explicit lineage event mappings and bounded potential-impact paths. See [M5 lineage](docs/41_M5_LINEAGE.md).
+For approval and verified local recovery, see the [operator walkthrough](docs/42_M6_OPERATIONS_UI.md) and [shadow recovery guide](docs/44_M8_SHADOW_RECOVERY.md).
 
-M6 adds a local web workbench for the incident-to-action journey, with viewer, executor and approver roles. See [M6 operations UI](docs/42_M6_OPERATIONS_UI.md).
+Use `docker compose stop` when finished. `docker compose start` resumes the services. Keep volumes to retain your local history.
 
-M7 records deterministic, evidence-linked hypotheses in the console. A local Ollama provider is optional and falls back to rules if unavailable or invalid. See [M7 diagnosis](docs/43_M7_DIAGNOSIS.md).
+## What works today
 
-M8 adds local shadow replay for the row deficit demo, approved reprocessing, independent recovery verification, and tenant scoped retrieval of verified prior outcomes. See [M8 shadow recovery](docs/44_M8_SHADOW_RECOVERY.md).
+| Capability | Implemented scope |
+|---|---|
+| External reporting | Register a pipeline; report immutable terminal outcomes with a dependency-free Python client or HTTP; browse paginated history |
+| Failure detection | Execution, quality and freshness incidents; tenant isolation; deduplicated deliveries and durable timelines |
+| Local quality enforcement | Versioned contracts, deterministic checks, publication hold/quarantine for the included orders runner |
+| Investigation | Explicit lineage and potential impact; evidence-linked hypotheses; optional Ollama with deterministic fallback |
+| Governed actions | Server-side policy, separate requester/approver roles, exact-payload approval, bounded local effects and audit |
+| Verified local recovery | Shadow replay and approved reprocessing of the fixed row-deficit scenario; independent outcome checks |
+| Streaming | Local Redis Streams ingestion, checkpoints, duplicate handling and dead-letter cases |
+| Azure groundwork | Bounded read-only ADF observer and persisted observations, tested with mocked provider responses |
+| Console | Separate Overview, Incidents, Pipelines, Streaming and Actions routes; pipeline detail and run history |
 
-M9 includes six deterministic telemetry scenarios, a bounded read-only Azure Data Factory run observer, and a follow-up branch that persists normalized ADF observations and incident evidence. See [M9 streaming and Azure](docs/45_M9_STREAMING_AZURE.md).
+External reports are labeled **reported**: they describe what the caller submitted. Later success does not automatically close a failure incident. TAKSHYRA does not execute arbitrary submitted code or modify the reporting job.
 
-## Demo in one sentence
-Inject silent data loss into an orders pipeline or a schema break into a telemetry decoder; see an incident, evidence and impact, safe policy evaluation, optional shadow test, approval where needed, and independently verified recovery.
+## Architecture and repository
 
-## Naming
-The chosen platform brand is **TAKSHYRA**. The product is **Takshyra Data Reliability Platform**; **Takshyra Core** is the developer platform and the current M1 implementation. **Takshyra AI** is the planned technology umbrella, with **Takshyra Insight** for AI investigation and **Takshyra Guardian** for governed recovery. Insight and Guardian are names for future capabilities, not claims that those capabilities work today. See [docs/29_BRAND_AND_PRODUCT_STRATEGY.md](docs/29_BRAND_AND_PRODUCT_STRATEGY.md). Brand selection is not trademark clearance.
+```text
+Your pipeline ── terminal metadata ──► FastAPI ──► PostgreSQL evidence
+                                           │             │
+                                           └────► incidents + audit
+                                                         │
+                                                 Next.js console
 
-## Blueprint validation
-The included `scripts/validate_blueprint.py` validates a subset of documentation references and required artifacts. It does **not** test application behavior. Application tests run with `uv run --locked --extra test python -m pytest -q`.
+Local runner ──► contracts ──► policy / approval ──► verified local recovery
+```
 
-## Licensing
-No license has been granted by this blueprint. Choose and add a license intentionally before publishing code; assess third-party dependency/model licenses separately.
+| Path | Responsibility |
+|---|---|
+| `takshyra/` | FastAPI services, reporting client, policy, workers and integrations |
+| `apps/web/` | Next.js / TypeScript operations console |
+| `migrations/` | Alembic migrations for PostgreSQL and migrated SQLite tests |
+| `examples/external_csv/` | Executable job that keeps data local and reports outcome metadata |
+| `tests/`, `scripts/smoke*.py` | Functional tests and Compose acceptance gates |
+| `docs/` | Runbooks, engineering record and explicitly planned specifications |
+
+## Development and contribution
+
+```text
+uv sync --locked --extra test
+uv run --locked python -m pytest -q
+uv run --locked ruff check takshyra tests migrations scripts examples/external_csv
+uv run --locked python scripts/validate_blueprint.py
+```
+
+The Compose web build runs TypeScript checking and a production build. CI also runs local workflow smokes and PostgreSQL reporting race tests. The documentation validator checks links and structure only.
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), the [reporting contract](docs/49_EXTERNAL_PIPELINES.md), and [next release gates](docs/50_PRODUCT_DIRECTION.md). Useful contributions include reproducible integrations, failure regressions, accessible workflows, and deployment evidence.
+
+## Remaining release gates
+
+Production identity and service credentials, an authorized live-provider pilot, resource limits and operational recovery drills, and independent onboarding evidence remain open. Requirements-driven creation of new pipelines is a future reviewed planning workflow. A multi-agent system is not required for the current deterministic control plane.
+
+## License
+
+No open-source license has been granted yet. The owner must choose a license before others can rely on reuse or redistribution rights; see [LICENSE_DECISION.md](LICENSE_DECISION.md). Dependency and model licenses need separate review.

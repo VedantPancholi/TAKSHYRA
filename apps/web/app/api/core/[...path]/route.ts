@@ -6,6 +6,8 @@ const allowed: Record<string, RegExp[]> = {
   GET: [
     /^me$/,
     /^pipelines$/,
+    /^pipelines\/[0-9a-f-]{36}$/i,
+    /^pipelines\/[0-9a-f-]{36}\/observations$/i,
     /^incidents$/,
     /^incidents\/[0-9a-f-]{36}$/i,
     /^incidents\/[0-9a-f-]{36}\/impact$/i,
@@ -20,6 +22,7 @@ const allowed: Record<string, RegExp[]> = {
   ],
   PATCH: [/^incidents\/[0-9a-f-]{36}$/i],
   POST: [
+    /^pipelines$/,
     /^incidents\/[0-9a-f-]{36}\/diagnoses$/i,
     /^incidents\/[0-9a-f-]{36}\/shadow-replays$/i,
     /^action-proposals$/,
@@ -56,6 +59,13 @@ async function proxy(
     );
   }
   const headers = new Headers({ authorization, "x-tenant-slug": tenant });
+  const query = new URLSearchParams();
+  if (request.method === "GET" && /^pipelines\/[0-9a-f-]{36}\/observations$/i.test(path)) {
+    for (const name of ["limit", "before"]) {
+      const value = request.nextUrl.searchParams.get(name);
+      if (value !== null) query.set(name, value);
+    }
+  }
   const key = request.headers.get("idempotency-key");
   if (key) headers.set("idempotency-key", key);
   let body: string | undefined;
@@ -79,7 +89,7 @@ async function proxy(
   }
   try {
     const upstream = await fetch(
-      `${process.env.API_INTERNAL_URL ?? "http://api:8000"}/api/v1/${path}`,
+      `${process.env.API_INTERNAL_URL ?? "http://api:8000"}/api/v1/${path}${query.size ? `?${query}` : ""}`,
       {
         method: request.method,
         headers,

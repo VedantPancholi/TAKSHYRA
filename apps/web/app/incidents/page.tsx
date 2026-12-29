@@ -220,7 +220,11 @@ export default function Page() {
                   </>}
                   {incidentView === "recovery" && <>
                   <div className="detail-block">
-                    <h4>Shadow replay</h4>
+                    <h4>{selected.provenance === "reported" ? "External job recovery" : "Shadow replay"}</h4>
+                    {selected.provenance === "reported" ? <>
+                      <p className="muted">Inspect and rerun this job in its original environment, then report a new attempt. External repair and independent recovery verification are not available for this integration.</p>
+                      <Link className="pipeline-link" href={`/pipelines/${selected.pipeline_id}`}>View reported runs →</Link>
+                    </> : <>
                     <p className="muted">Replay the fixed local source in scratch space to test whether the missing row can be restored.</p>
                     {shadowReplay ? (
                       <p><Pill value={shadowReplay.status} /> {shadowReplay.reason.replaceAll("_", " ")}. Rows: {shadowReplay.baseline_row_count ?? "?"} → {shadowReplay.replay_row_count ?? "?"}.</p>
@@ -228,6 +232,7 @@ export default function Page() {
                     {canExecute && selected.status !== "RESOLVED" && selected.run_id && (
                       <button className="secondary" onClick={() => replayIncident(session)} disabled={busy}>Run shadow replay</button>
                     )}
+                    </>}
                   </div>
                   </>}
                   {incidentView === "evidence" && <>

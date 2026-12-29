@@ -1,7 +1,31 @@
 # Implementation status — verified engineering record
 
-**Updated:** 2026-11-18
-**Stage:** M0–M8, ADF M9 slices (PRs #13–15), local broker consumer (PR #16) and operator console update (PR #17) are merged into `main`. Glass console work is on `feat/ui-glass-interactions`; no live Azure or AWS integration is verified.
+**Updated:** 2026-12-29
+**Stage:** The local milestone slices, multi-page console (PR #18), and QA fixes (PR #19) are merged into `main` (`7328f87`). External pipeline reporting is implemented on `feat/external-pipeline-observations`. No live Azure/AWS operation or production deployment is verified; M10 remains open.
+
+## External pipeline reporting (2026-12-28–29)
+
+- Added tenant-bound `external_v1` registration, immutable terminal reports, a standard-library Python client, and cursor-paginated run history. Execution and quality remain separate; provenance is `reported`. Distinct failed runs open/increment incidents, exact replay creates no extra evidence, conflicting replay returns `409`, and later success never automatically resolves a failure.
+- Added an actual CSV aggregation example that saves its report before delivery. Verified both inside Compose and from Windows outside the API container. Raw source/output data and logs are not submitted. The example's output is scratch data, not a publication gate.
+- Added `/pipelines/[id]` with registration handoff, connection instructions, execution/quality/receipt metadata, pagination and incident navigation. External incidents explain the unsupported recovery boundary. New reporting does not create internal executable runs or enable cloud actions.
+- Migration `0013_external_runs` adds the observation table and tenant-composite foreign keys. Observation, incident and audit effects share a transaction; PostgreSQL uniqueness handles racing reporters.
+- Added [integration instructions and API contract](49_EXTERNAL_PIPELINES.md), a safe one-time local `.env` initializer, contributor entry points and [ordered release gates](50_PRODUCT_DIRECTION.md). Owner-selected licensing, production workload identity, live-provider evidence, operational limits/restore testing and independent onboarding remain open.
+
+### Verification performed locally
+
+| Command/check | Observed result |
+|---|---|
+| `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider` | 88 passed, including 34 reporting/client cases; one upstream Starlette/AnyIO deprecation warning |
+| Ruff across application/tests/migrations/scripts/example | Passed |
+| `docker compose up --build -d --wait` | Migration applied; services healthy; web TypeScript and production build passed |
+| `docker compose exec -T api python scripts/smoke_external.py` | CSV output, quality/execution failure, saved-report replay, six concurrent registrations, twenty identical reports and two conflicting concurrent reports passed on PostgreSQL |
+| Existing `smoke_m6.py` and `smoke_m8.py` | Console proxy/roles/approval and verified local shadow recovery passed |
+| Windows `examples/external_csv/run.py --name host_customer_totals` | Real CSV aggregation and public localhost API delivery passed outside the container |
+| Headless Chromium desktop and 390px mobile | Registration, empty state, 27-report pagination without duplicates, incident handoff, external recovery boundary, injected outage/retry, viewer access, active navigation and no horizontal page overflow passed |
+
+Final review added regression coverage for UTC conversion overflow and truncated HTTP responses. Both now return controlled validation/delivery errors. Visual inspection corrected excess space in the collapsed integration guide and the narrow history header. Browser checks used an isolated tenant; both temporary memberships were revoked, HTTP 403 confirmed, and the disposable browser container and local credential file removed.
+
+This is functional/concurrency evidence on local synthetic inputs, not a benchmark or a live customer/provider pilot. CI now includes the external smoke; a future GitHub run must establish its own result.
 
 ## Multi-page console follow-up (2026-11-18)
 

@@ -3,14 +3,14 @@
 import { createContext, FormEvent, ReactNode, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type Session = {
+export type Session = {
   authorization: string;
   tenant: string;
   username: string;
   role: string;
 };
-type Pipeline = { id: string; name: string; source_kind: string };
-type Incident = {
+export type Pipeline = { id: string; name: string; source_kind: string };
+export type Incident = {
   id: string;
   pipeline_id: string;
   run_id: string | null;
@@ -114,7 +114,7 @@ type BrokerStatus = {
   failures: number;
 };
 
-async function api<T>(
+export async function api<T>(
   session: Session,
   method: string,
   path: string,
@@ -507,7 +507,7 @@ function useWorkspaceState() {
     streamObservation, brokerScenario, setBrokerScenario, brokerStatus,
     incidentSearch, setIncidentSearch, incidentStatus, setIncidentStatus,
     incidentSeverity, setIncidentSeverity, note, setNote, actionType, setActionType,
-    pipelines, demoPipeline, busy, error, setError, notice, setNotice, signIn, signOut,
+    pipelines, setPipelines, demoPipeline, busy, error, setError, notice, setNotice, signIn, signOut,
     perform, loadIncidents, loadProposals, loadBroker, selectIncident,
     createDemo, investigate, diagnose, createRowDeficit, runStreamScenario,
     runBrokerScenario, showIncidents, replayIncident, verifyRecovery,
@@ -533,7 +533,7 @@ export function useWorkspace() {
 export function Pill({ value }: { value: string }) {
   const tone = /FAIL|DENY|CRITICAL|HIGH|QUARANTINED/.test(value)
     ? "danger"
-    : /APPROV|OPEN|MEDIUM|UNKNOWN|INCONCLUSIVE/.test(value)
+    : /APPROV|OPEN|MEDIUM|UNKNOWN|INCONCLUSIVE|CANCELLED/.test(value)
       ? "warn"
       : "good";
   return <span className={`pill ${tone}`}>{value.replaceAll("_", " ")}</span>;

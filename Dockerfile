@@ -19,4 +19,6 @@ COPY scripts/smoke_m9_adf.py ./scripts/smoke_m9_adf.py
 COPY scripts/smoke_m9_adf_faults.py ./scripts/smoke_m9_adf_faults.py
 COPY scripts/smoke_m9_broker.py ./scripts/smoke_m9_broker.py
 COPY scripts/adf_ingest.py ./scripts/adf_ingest.py
+COPY scripts/smoke_external.py ./scripts/smoke_external.py
+COPY examples/external_csv ./examples/external_csv
 EXPOSE 8000

@@ -99,7 +99,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <div className="sidebar-label">WORKSPACE / {session.tenant.toUpperCase()}</div>
             <nav className="module-nav" aria-label="Main navigation">
               {routes.map((route) => (
-                <Link key={route.href} href={route.href} className={pathname === route.href ? "active" : ""} aria-current={pathname === route.href ? "page" : undefined}>
+                <Link key={route.href} href={route.href} className={pathname === route.href || pathname.startsWith(`${route.href}/`) ? "active" : ""} aria-current={pathname === route.href || pathname.startsWith(`${route.href}/`) ? "page" : undefined}>
                   <span className="nav-number">{route.number}</span>
                   <span>{route.label}</span>
                   {route.href === "/incidents" && <small>{incidents.filter((item) => item.status !== "RESOLVED").length}</small>}
@@ -109,7 +109,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <div className="sidebar-bottom"><span>ACCESS LEVEL</span><strong>{session.role.toUpperCase()}</strong><small>Enforced by API</small></div>
           </aside>
           <div className="console-content">
-            <div className="mobile-module-nav"><nav aria-label="Mobile navigation">{routes.map((route) => <Link key={route.href} href={route.href} aria-current={pathname === route.href ? "page" : undefined}>{route.label}</Link>)}</nav></div>
+            <div className="mobile-module-nav"><nav aria-label="Mobile navigation">{routes.map((route) => <Link key={route.href} href={route.href} aria-current={pathname === route.href || pathname.startsWith(`${route.href}/`) ? "page" : undefined}>{route.label}</Link>)}</nav></div>
             {children}
           </div>
         </div>

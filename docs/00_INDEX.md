@@ -6,6 +6,8 @@ The implemented local milestones are documented in [M1](37_M1_LOCAL_CORE.md), [M
 
 The ADF failure-case matrix and verified commands are in [M9 ADF failure testing](46_M9_ADF_FAILURE_TESTING.md).
 
+Connect an existing job with [external pipeline reporting](49_EXTERNAL_PIPELINES.md). The [product direction and release gates](50_PRODUCT_DIRECTION.md) separate this increment from remaining production and live-provider work.
+
 | Concern | Authoritative specification |
 |---|---|
 | What/why/who | [01_PRODUCT_VISION.md](01_PRODUCT_VISION.md), [02_PERSONAS_AND_STORIES.md](02_PERSONAS_AND_STORIES.md), [29_BRAND_AND_PRODUCT_STRATEGY.md](29_BRAND_AND_PRODUCT_STRATEGY.md) |
